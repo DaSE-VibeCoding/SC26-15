@@ -1,0 +1,11 @@
+front/node_modules/
+front/.next/
+front/out/
+front/.env.local
+front/.env.*.local
+evaluation/eval-result-*.csv
+*.log
+*.err
+.DS_Store
+__pycache__/
+*.pyc
