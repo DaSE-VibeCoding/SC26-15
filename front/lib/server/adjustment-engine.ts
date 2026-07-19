@@ -1,6 +1,6 @@
 import { retrieveKnowledge, type RagHit } from "@/lib/server/rag";
 import { assessDietSafety } from "@/lib/server/safety";
-import { runSchoolJson } from "@/lib/server/llm";
+import { runLlmJson } from "@/lib/server/llm";
 
 export type DynamicAdjustInput = {
   user_profile_summary: string;
@@ -64,7 +64,7 @@ export type DynamicAdjustmentResult = {
   retrievalHits: RagHit[];
   adjustment: DynamicAdjustment;
   outputs: DynamicAdjustOutputs;
-  source: "school-llm" | "code-backend";
+  source: "llm" | "code-backend";
   warning?: string;
 };
 
@@ -450,7 +450,7 @@ async function generateDynamicWithSchoolLlm(
   hits: RagHit[],
   fallback: DynamicAdjustment
 ) {
-  const raw = await runSchoolJson<Record<string, unknown>>({
+  const raw = await runLlmJson<Record<string, unknown>>({
     systemPrompt: buildDynamicSystemPrompt(),
     userPrompt: buildDynamicUserPrompt(input, pre, hits),
     temperature: 0.25
@@ -535,5 +535,5 @@ export async function generateDynamicAdjustment(input: DynamicAdjustInput): Prom
   };
 
   const adjustment = await generateDynamicWithSchoolLlm(input, pre, retrievalHits, fallbackAdjustment);
-  return { pre, retrievalHits, adjustment, outputs: toDynamicAdjustOutputs(adjustment), source: "school-llm" };
+  return { pre, retrievalHits, adjustment, outputs: toDynamicAdjustOutputs(adjustment), source: "llm" };
 }

@@ -11,7 +11,7 @@ import {
   type RagHit
 } from "@/lib/server/rag";
 import { validateProfileSafety } from "@/lib/server/safety";
-import { runSchoolJson } from "@/lib/server/llm";
+import { runLlmJson } from "@/lib/server/llm";
 
 export type ProfilePlanInput = {
   goal: string;
@@ -55,7 +55,7 @@ export type ProfilePlanResult = {
   outputs: ProfilePlanOutputs;
   plan: ProfilePlan;
   ragHits: RagHit[];
-  source: "school-llm" | "code-backend";
+  source: "llm" | "code-backend";
   warning?: string;
 };
 
@@ -517,7 +517,7 @@ async function generateProfilePlanWithSchoolLlm(
   ragHits: RagHit[],
   fallbackOutputs: ProfilePlanOutputs
 ) {
-  const raw = await runSchoolJson<Record<string, unknown>>({
+  const raw = await runLlmJson<Record<string, unknown>>({
     systemPrompt: buildProfilePlanSystemPrompt(),
     userPrompt: buildProfilePlanUserPrompt(profile, nutrition, ragHits),
     temperature: 0.25
@@ -672,6 +672,6 @@ export async function buildProfilePlan(input: ProfilePlanInput): Promise<Profile
     outputs,
     plan: profilePlanFromOutputs(outputs),
     ragHits,
-    source: "school-llm"
+    source: "llm"
   };
 }

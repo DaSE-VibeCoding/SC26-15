@@ -1,13 +1,10 @@
 # NutriChat
 
-NutriChat 是一款面向日常饮食管理场景的 AI 饮食计划与动态调整应用。产品不只生成一份静态食谱，而是围绕真实生活中的聚餐、吃多、漏餐、运动变化、忌口和执行困难，帮助用户及时调整当天剩余餐次，并保持温和、可执行的饮食节奏。
-
-在线体验：[https://nutri-chat-ecru.vercel.app](https://nutri-chat-ecru.vercel.app)<br>
-访问码：`nutrichat-admin-2026`
+NutriChat 是一款面向日常饮食管理场景的 AI 饮食计划与动态调整应用。它不仅生成一份静态食谱，还会根据聚餐、吃多、漏餐、运动变化、忌口和执行困难等真实生活事件，帮助用户调整当天剩余餐次。
 
 ## Product Background
 
-传统饮食计划的主要问题不是无法生成，而是计划很容易被现实变化打断。用户午餐吃多、晚上临时聚餐或不想吃原计划食物后，往往不知道接下来应该怎么调整，也容易走向断食和过度补偿。
+饮食计划的主要问题通常不是无法生成，而是很容易被现实变化打断。用户午餐吃多、晚上临时聚餐或不想吃原计划食物后，往往不知道接下来怎么调整，也容易采用断食或过度补偿等不合理方式。
 
 NutriChat 将产品闭环设计为：
 
@@ -15,17 +12,17 @@ NutriChat 将产品闭环设计为：
 用户建档 -> 生成今日计划 -> 记录现实变化 -> 动态调整剩余餐次 -> 同步更新今日计划
 ```
 
-产品在实现上区分不同能力边界：BMR、TDEE、目标热量和安全规则由确定性代码处理；本地知识库检索提供食堂、外卖和饮食策略依据；LLM 负责理解用户场景并生成自然、具体的表达。这样可以减少幻觉，同时兼顾响应效果、成本和稳定性。
+BMR、TDEE、目标热量和健康安全规则由确定性代码处理；本地知识库提供食堂、外卖和饮食策略依据；LLM 负责理解用户场景并生成自然、具体、可执行的饮食建议。
 
 ## Core Features
 
 - 个性化建档：记录目标、年龄、身高、体重、活动水平、饮食偏好、忌口和就餐方式。
 - 今日饮食计划：生成早餐、午餐、晚餐和加餐建议，并展示 BMR、TDEE 与目标热量。
-- AI 动态调整：处理吃多、聚餐、漏餐、运动变化、食材替换、执行困难等现实事件。
-- 计划同步：动态调整完成后，只更新需要变化的餐次并同步到今日计划。
+- AI 动态调整：处理吃多、聚餐、漏餐、运动变化、食材替换和执行困难等事件。
+- 计划同步：动态调整完成后，只更新需要变化的餐次。
 - 饮食进度：查看当日任务、饮水、餐次完成情况和调整记录。
 - 健康安全边界：识别断食、催吐、药物减重、特殊人群和医疗化建议等高风险场景。
-- 多级降级：主模型不可用时依次回退到 Dify 工作流和本地安全方案。
+- 本地安全兜底：模型接口暂时不可用时，返回基础且符合健康边界的建议。
 
 ## System Architecture
 
@@ -43,8 +40,6 @@ Deterministic Calculation + Safety Rules + Local RAG
             v
 OpenAI-compatible LLM API
             |
-            +-- failure -> Dify Workflow
-            |
             +-- failure -> Local Safe Fallback
 ```
 
@@ -53,8 +48,7 @@ OpenAI-compatible LLM API
 - Web：Next.js 13、React 18、TypeScript
 - API：Next.js Route Handlers
 - Knowledge Retrieval：本地 Markdown 知识库、轻量文本相似度检索
-- AI Orchestration：代码工作流、OpenAI-compatible API、Dify fallback
-- Deployment：Vercel
+- Model API：OpenAI-compatible Chat Completions API
 - Evaluation：Python、50 条离线评测集
 
 ## Repository Structure
@@ -64,8 +58,6 @@ SC26-15/
 |-- README.md
 |-- LICENSE
 |-- agent.md
-|-- docs/
-|   `-- dify-workflow.md
 |-- evaluation/
 |   |-- eval-set-50.csv
 |   |-- evaluation-methodology.md
@@ -88,7 +80,7 @@ SC26-15/
     `-- next.config.mjs
 ```
 
-## Local Development
+## Quick Start
 
 环境要求：Node.js 18 或更高版本，npm 9 或更高版本。
 
@@ -98,7 +90,7 @@ cd SC26-15/front
 npm install
 ```
 
-根据系统创建本地环境变量文件：
+创建本地环境变量文件：
 
 ```bash
 # macOS / Linux
@@ -108,69 +100,101 @@ cp .env.example .env.local
 Copy-Item .env.example .env.local
 ```
 
-编辑 `front/.env.local` 后启动：
+打开 `front/.env.local`，填写自己的模型 API 信息：
+
+```env
+NUTRICHAT_ACCESS_CODE=my-local-access-code
+NUTRICHAT_ADMIN_ACCESS_CODE=my-local-admin-code
+NUTRICHAT_ACCESS_COOKIE_SECRET=replace-with-a-long-random-string
+NUTRICHAT_DAILY_API_LIMIT=20
+
+LLM_API_KEY=your-api-key
+LLM_BASE_URL=https://api.openai.com/v1
+LLM_MODEL=gpt-4o-mini
+```
+
+然后启动项目：
 
 ```bash
 npm run dev
 ```
 
-浏览器访问 [http://localhost:3000](http://localhost:3000)。提交或部署前可运行：
+浏览器打开 [http://localhost:3000](http://localhost:3000)，输入自己设置的 `NUTRICHAT_ACCESS_CODE` 即可使用。
+
+## Model API Configuration
+
+NutriChat 支持遵循 OpenAI Chat Completions 格式的模型服务。使用其他服务商时，只需要修改 `front/.env.local` 中的三个变量：
+
+| Variable | Description | Example |
+| --- | --- | --- |
+| `LLM_API_KEY` | 由模型服务商提供的 API Key | `sk-...` |
+| `LLM_BASE_URL` | API 基础地址，不要包含 `/chat/completions` | `https://api.openai.com/v1` |
+| `LLM_MODEL` | 服务商支持的模型 ID | `gpt-4o-mini` |
+
+程序会向以下地址发送请求：
+
+```text
+{LLM_BASE_URL}/chat/completions
+```
+
+请求使用 `Authorization: Bearer <LLM_API_KEY>`，并要求模型返回 JSON。若使用的模型服务不兼容该格式，需要修改 [front/lib/server/llm.ts](front/lib/server/llm.ts) 中的请求结构。
+
+`NUTRICHAT_ACCESS_COOKIE_SECRET` 用于签名本地访问会话，可以使用下面的命令生成：
 
 ```bash
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+```
+
+`.env.local` 已被 Git 忽略。不要把真实 API Key 写入代码、README、截图或提交记录。
+
+## Local Build
+
+配置好 `front/.env.local` 后，可以验证生产构建：
+
+```bash
+cd front
 npm run build
 npm run start
 ```
 
-## Environment Variables
+## API Endpoints
 
-真实密钥只能保存在 `front/.env.local` 或部署平台的 Environment Variables 中，不应提交到 Git 仓库。
+### Generate Profile Plan
 
-| Variable | Required | Description |
-| --- | --- | --- |
-| `NUTRICHAT_ACCESS_CODE` | Yes | 普通访问码 |
-| `NUTRICHAT_ADMIN_ACCESS_CODE` | No | 管理员访问码 |
-| `NUTRICHAT_ACCESS_COOKIE_SECRET` | Yes | 用于签名访问会话的长随机字符串 |
-| `NUTRICHAT_DAILY_API_LIMIT` | No | 单客户端每日 API 调用上限，默认 20 |
-| `SCHOOL_LLM_API_KEY` | Recommended | 主模型 API Key |
-| `SCHOOL_LLM_BASE_URL` | Recommended | OpenAI-compatible API Base URL |
-| `SCHOOL_LLM_MODEL` | Recommended | 主模型名称 |
-| `ENABLE_DIFY_FALLBACK` | No | 是否启用 Dify 兜底，默认 `true` |
-| `DIFY_API_BASE_URL` | When using Dify | Dify API Base URL |
-| `DIFY_BUILD_PLAN_API_KEY` | When using Dify | 建档计划工作流 API Key |
-| `DIFY_BUILD_PLAN_URL` | When using Dify | 建档计划工作流运行地址 |
-| `DIFY_ADJUST_PLAN_API_KEY` | When using Dify | 动态调整工作流 API Key |
-| `DIFY_ADJUST_PLAN_URL` | When using Dify | 动态调整工作流运行地址 |
+```text
+POST /api/profile-plan
+```
 
-最低运行配置需要设置访问码和 Cookie Secret。若未配置主模型或 Dify Key，接口仍会返回本地安全兜底结果，但完整 AI 生成能力需要至少配置一个可用模型链路。
+必填字段：`goal`、`age`、`gender`、`height_cm`、`weight_kg`、`activity_level`。
 
-## Vercel Deployment
+接口完成用户信息校验、BMR/TDEE/目标热量计算、知识检索和今日饮食计划生成。
 
-1. 在 Vercel 导入 `DaSE-VibeCoding/SC26-15` 仓库。
-2. 将 Root Directory 设置为 `front`。
-3. Framework Preset 选择 Next.js，Install Command 使用 `npm install`，Build Command 使用 `npm run build`。
-4. 在 Project Settings -> Environment Variables 中配置与 `front/.env.example` 同名的变量。
-5. 为 Production、Preview 和 Development 选择所需环境范围，确认变量已保存后再执行首次部署。
+### Generate Dynamic Adjustment
 
-部署后若修改环境变量，需要重新 Redeploy 才会生效。
+```text
+POST /api/dynamic-adjust
+```
+
+接口接收当前计划和 `user_event`，判断事件影响范围，生成需要更新的餐次，并保留健康安全边界。
 
 ## Evaluation
 
 `evaluation/eval-set-50.csv` 覆盖 5 类用户画像、建档计划与动态调整两条链路。评测从效果、任务、体验、风险和稳定性五个维度检查目标匹配度、可执行度、动态调整成功率、安全边界和工作流跑通情况。
 
-对已部署应用运行评测：
+先保持本地项目运行，再打开另一个终端执行：
 
 ```bash
 cd evaluation
-python run-evaluation.py --via-web --app-url https://your-domain.vercel.app
+python run-evaluation.py --via-web --app-url http://localhost:3000
 ```
 
-脚本默认从 `front/.env.local` 读取访问码。也可直接调用 Dify 工作流，详细指标定义见 [evaluation/evaluation-methodology.md](evaluation/evaluation-methodology.md)。生成的结果文件默认写入 `evaluation/eval-result-50.csv`，该文件已加入 `.gitignore`。
+评测脚本会从 `front/.env.local` 读取本地访问码，结果默认写入 `evaluation/eval-result-50.csv`。详细评分规则见 [evaluation/evaluation-methodology.md](evaluation/evaluation-methodology.md)。
 
 ## Team
 
 | Task | Member | Responsibility |
 | --- | --- | --- |
-| T0 | [@zhoucaichun](https://github.com/zhoucaichun) | 总体产品规划、需求与 MVP 定义、Dify 原型链路、接口约定、任务拆解、最终验收与部署 |
+| T0 | [@zhoucaichun](https://github.com/zhoucaichun) | 总体产品规划、需求与 MVP 定义、AI 原型链路、接口约定、任务拆解与最终验收 |
 | T1 | [@zeyu-Yan](https://github.com/zeyu-Yan) | 建档计划代码后端、确定性热量计算、本地 RAG、建档接口实现 |
 | T2 | [@sdfhjisd](https://github.com/sdfhjisd) | 动态调整代码后端、事件分类、安全边界、本地 RAG、调整接口实现 |
 | T3 | [@ReXT9527](https://github.com/ReXT9527) | 前端信息架构拆分、多页面体验、前后端联调与响应式适配 |

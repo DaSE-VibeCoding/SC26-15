@@ -132,7 +132,7 @@ type ProfilePlanInput = {
 ```ts
 type ProfilePlanApiResponse = {
   ok: true;
-  source: "school-llm" | "code-backend" | "dify" | "local-fallback";
+  source: "llm" | "code-backend" | "dify" | "local-fallback";
   status?: string;
   outputs: {
     user_profile_summary: string;
@@ -192,7 +192,7 @@ type DynamicAdjustInput = {
 ```ts
 type DynamicAdjustApiResponse = {
   ok: true;
-  source: "school-llm" | "code-backend" | "dify" | "local-fallback";
+  source: "llm" | "code-backend" | "dify" | "local-fallback";
   status?: string;
   outputs: {
     event_type: string;
