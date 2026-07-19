@@ -28,7 +28,7 @@ function formatWarning(error: unknown) {
 }
 
 function isDifyFallbackEnabled() {
-  return process.env.ENABLE_DIFY_FALLBACK !== "false";
+  return process.env.ENABLE_DIFY_FALLBACK === "true";
 }
 
 export async function POST(request: Request) {

@@ -35,7 +35,7 @@ function withTimeout<T>(promise: Promise<T>, timeoutMs: number) {
 }
 
 function isDifyFallbackEnabled() {
-  return process.env.ENABLE_DIFY_FALLBACK !== "false";
+  return process.env.ENABLE_DIFY_FALLBACK === "true";
 }
 
 function emergencyAdjustment(): DynamicAdjustment {

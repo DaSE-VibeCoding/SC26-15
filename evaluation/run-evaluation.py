@@ -17,7 +17,7 @@ PROJECT_DIR = EVALUATION_DIR.parent
 DEFAULT_ENV_PATH = PROJECT_DIR / "front" / ".env.local"
 DEFAULT_EVAL_SET_PATH = EVALUATION_DIR / "eval-set-50.csv"
 DEFAULT_RESULT_PATH = EVALUATION_DIR / "eval-result-50.csv"
-DEFAULT_WEB_APP_URL = "https://nutri-chat-ecru.vercel.app"
+DEFAULT_WEB_APP_URL = "http://localhost:3000"
 
 
 RESULT_FIELDS = [
